@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire Shop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0f1115;color:#f3f4f6;padding:15px}
+header{max-width:1150px;margin:0 auto 15px;display:flex;justify-content:space-between;align-items:center;background:#181b22;padding:12px 18px;border-radius:14px;border:1px solid #272b36}
+.logo{font-weight:800;font-size:1.2rem;color:#ff7b00}
+.wrap{max-width:1150px;margin:auto;display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card,.cart{background:#181b22;border:1px solid #272b36;border-radius:14px;overflow:hidden}
+.thumb{height:115px;background:#222631;position:relative;display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);padding:3px 8px;border-radius:6px;font-size:.7rem;z-index:2}
+.body{padding:12px}
+.meta{display:flex;justify-content:space-between;font-size:.72rem;color:#9ca3af;margin-bottom:4px}
+h3{font-size:.95rem;margin-bottom:6px}
+p{font-size:.75rem;color:#9ca3af;margin-bottom:8px}
+select,input,button{width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #272b36;background:#111318;color:#fff;font-size:.82rem}
+button{background:linear-gradient(90deg,#ff7b00,#ff4d00);border:none;font-weight:600;cursor:pointer}
+.cart{padding:14px;position:sticky;top:15px}
+.item{display:flex;justify-content:space-between;font-size:.8rem;padding:6px 0;border-bottom:1px solid #272b36}
+.tg{background:#24A1DE;margin-top:10px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}.cart{position:static}}
+</style>
+</head>
+<body>
+<header><div class="logo">🔥 FIRE SHOP</div><span style="font-size:.8rem;color:#ff7b00">⚡ Моментально</span></header>
+<div class="wrap">
+ <div class="grid" id="cat"></div>
+ <div class="cart">
+ <h3>🛒 Корзина (<span id="cnt">0</span>)</h3>
+ <div id="list"><p style="margin-top:8px">Пусто</p></div>
+ <h3 style="margin-top:12px">Итого: <span id="tot">0</span> ₽</h3>
+ <button class="tg" onclick="pay()">Оплатить в TG</button>
+ </div>
+</div>
+<script>
+const items=[
+ {img:'1.jpg',em:'🟩',tag:'Roblox • Код',r:'★ 5.0',t:'Robux (Гифт)',s:['50 R$ Гифт|100','100 R$ Гифт|150','300 R$ Гифт|450','500 R$ Гифт|750','800 R$ Гифт|1200','1000 R$ Гифт|1500']},
+ {img:'1.jpg',em:'🎟️',tag:'Roblox • GP',r:'★ 5.0',t:'Robux (Game Pass)',d:'1 R$ = 1.5 ₽ (макс 100к)',c:[1.5,100000,'Robux GP']},
+ {img:'2.jpg',em:'👑',tag:'Подписка',r:'★ 4.9',t:'Roblox Plus / Prem',s:['RBX Prem Простой|650','RBX Prem 500|1000','RBX Prem 1000|1500','RBX Prem 2000|2000']},
+ {img:'3.jpg',em:'✈️',tag:'Telegram',r:'★ 5.0',t:'Telegram Premium',s:['TG Prem 3 мес|1500','TG Prem 6 мес|2500','TG Prem 1 год|3500']},
+ {img:'4.jpg',em:'⭐',tag:'Telegram',r:'★ 5.0',t:'Telegram Stars',d:'1 ⭐ = 2 ₽ (макс 100к)',c:[2,100000,'TG Stars']},
+ {img:'6.jpg',em:'🎮',tag:'Пополнение +15%',r:'★ 4.9',t:'Steam',d:'Комиссия 15% (есть промокод)',st:1},
+ {img:'5.jpg',em:'💎',tag:'PvZ 2',r:'★ 5.0',t:'Гемы PvZ 2',d:'1 гем = 1.5 ₽ (макс 100к)',c:[1.5,100000,'Гемы PvZ2'],fit:'contain;background:#fff;padding:6px'}
+];
+
+document.getElementById('cat').innerHTML=items.map((x,i)=>`
+ <div class="card">
+ <div class="thumb">${x.em}<img src="${x.img}" style="object-fit:${x.fit||'cover'}" onerror="this.remove()"><span class="tag">${x.tag}</span></div>
+ <div class="body">
+ <div class="meta"><span>Fire Shop</span><span style="color:#fbbf24">${x.r}</span></div>
+ <h3>${x.t}</h3>
+ ${x.d?`<p>${x.d}</p>`:''}
+ ${x.s?`<select id="i${i}">${x.s.map(o=>`<option value="${o}">${o.replace('|',' — ')} ₽</option>`).join('')}</select><button onclick="sel(${i})">Купить</button>`:''}
+ ${x.c?`<input type="number" id="i${i}" placeholder="Кол-во"><button onclick="calc(${i},${x.c[0]},${x.c[1]},'${x.c[2]}')">В корзину</button>`:''}
+ ${x.st?`<input type="number" id="st" placeholder="Сумма ₽"><input type="text" id="pr" placeholder="Промокод"><button onclick="stm()">В корзину</button>`:''}
+ </div>
+ </div>`).join('');
+
+let cart=[];
+const _c=['eXRsZWhh','dmlkZW8=','0LLQuNC00LXQvg=='];
+const chk=v=>_c.includes(btoa(unescape(encodeURIComponent(v.trim().toLowerCase()))));
+const sel=i=>{let[n,p]=document.getElementById('i'+i).value.split('|');cart.push({n,p:+p});upd()};
+const calc=(i,r,m,l)=>{let v=+document.getElementById('i'+i).value;if(v<1||v>m)return alert('Лимит: 1–'+m);cart.push({n:`${l} (${v})`,p:+(v*r).toFixed(2)});upd()};
+const stm=()=>{let s=+document.getElementById('st').value;if(s<1)return alert('Введите сумму');let ok=chk(document.getElementById('pr').value);cart.push({n:`Steam ${s}₽${ok?' [Промо]':''}`,p:+(s*(ok?1.1:1.15)).toFixed(2)});upd()};
+const upd=()=>{let t=0;document.getElementById('list').innerHTML=cart.map((x,i)=>{t+=x.p;return`<div class="item"><span>${x.n} — <b>${x.p}₽</b></span><b style="color:#ef4444;cursor:pointer" onclick="cart.splice(${i},1);upd()">✕</b></div>`}).join('')||'<p style="margin-top:8px">Пусто</p>';document.getElementById('tot').innerText=+t.toFixed(2);document.getElementById('cnt').innerText=cart.length};
+const pay=()=>{
+ if(!cart.length)return alert('Корзина пуста');
+ const msg='Заказ Fire Shop:\n'+cart.map(x=>`- ${x.n}: ${x.p}₽`).join('\n')+`\nИтого: ${document.getElementById('tot').innerText}₽`;
+ window.open('https://t.me/Lehaytplay');
+};
+</script>
+</body>
+</html>
